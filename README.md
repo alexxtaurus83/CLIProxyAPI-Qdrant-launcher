@@ -1,59 +1,55 @@
-# proxyAndQdr.ps1
+# Proxy, Qdrant, and Ollama Auto-Updater (proxyAndQdr.ps1)
 
-PowerShell script for automated updating and managing of CLIProxyAPI and Qdrant applications.
+A PowerShell script for automating the deployment, updating, and management of AI proxy tools (CLIProxyAPI or OmniRoute), Qdrant (vector database), and Ollama (local LLM runner).
 
 ## Purpose
 
-This script:
-1. Checks for new releases from GitHub for CLIProxyAPI, Qdrant, and Qdrant Web UI
-2. Downloads and updates applications only when newer versions are available
-3. Starts applications if they are not running
-4. Opens the web interface for each application automatically
+This script streamlines your local AI stack management by automating several tasks:
+1. **Requires Administrator Privileges**: Automatically prompts for elevation to manage firewall rules and system processes.
+2. **Checks for GitHub Releases**: Fetches the latest releases for your configured applications directly from GitHub.
+3. **Smart Updating**: Downloads and applies updates only when newer versions are available, saving time and bandwidth.
+4. **Application Management**: Gracefully stops running applications before updating, and extracts/installs the new versions.
+5. **Auto-Start & Setup**: Starts the applications, adds necessary firewall rules, opens Web UIs, and even automatically pulls required Ollama models (like `mxbai-embed-large`).
 
 ## Usage
+
+Simply run the script in PowerShell:
 
 ```powershell
 .\proxyAndQdr.ps1
 ```
 
-The script will:
-- Check for updates from GitHub
-- Download new versions if available
-- Stop running applications before updating
-- Extract and install new versions
-- Restart applications and open their web UIs
+*Note: If you are not running as an Administrator, a prompt will appear requesting elevated privileges.*
 
-## Configuration
+## Configuration (`proxyAndQdr-Config.psd1`)
 
-Edit the variables at the top of the script to customize paths:
+All configuration is managed via the `proxyAndQdr-Config.psd1` file. This allows you to easily customize the script's behavior without needing to edit the main script code.
 
-- `$CLIProxyPath` - CLIProxyAPI installation directory
-- `$QdrantPath` - Qdrant installation directory
-- `$CLIProxyRepo` - CLIProxyAPI GitHub repository
-- `$QdrantRepo` - Qdrant GitHub repository
-- `$QdrantWebUIRepo` - Qdrant Web UI GitHub repository
+Key settings include:
+- `BaseDir`: The root directory where applications will be installed (default: `D:\AI`).
+- `AIProxy`: Choose your preferred AI proxy. Set to `"omniroute"` or `"cliproxy"`. The script will dynamically update and run only the proxy you select.
+- `OllamaModel`: The default model to pull into Ollama on startup (default: `mxbai-embed-large`).
+- `OllamaHost`: Host IP for Ollama (default: `127.0.0.1`).
 
-## Functions
+You can also modify the `Applications` array in the config file to change repositories, ports, executable names, or adjust update behavior.
 
-| Function | Description |
-|----------|-------------|
-| `Write-ColorOutput` | Outputs timestamped messages with color coding (for console logging) |
-| `Get-GitHubLatestRelease` | Fetches the latest release info from a GitHub repository |
-| `Get-AssetDownloadUrl` | Finds a downloadable asset by pattern matching |
-| `Get-AppReleaseInfo` | Combines fetching release and finding asset into one call |
-| `Get-InstalledVersion` | Reads the installed version from a version file |
-| `Update-VersionFile` | Saves version and download URL to a version file |
-| `Download-File` | Downloads a file from URL to a local path |
-| `Stop-ProcessIfRunning` | Stops a running process by name if it exists |
-| `Start-Application` | Launches an application with optional working directory and Web UI |
-| `Start-AppIfNotRunning` | Checks if process is running and starts it if not |
-| `Test-AndUpdateVersion` | Compares installed vs latest version and determines if update is needed |
-| `Expand-ZipAndCopyExe` | Extracts a zip archive and copies the exe to destination |
-| `Write-UpdateSummary` | Prints a summary of what was updated |
+## Managed Applications
+
+Depending on your configuration, the script handles:
+- **OmniRoute** or **CLIProxyAPI** (AI Routing/Proxy tools)
+- **Qdrant** (Vector Database)
+- **Qdrant Web UI** (Dashboard for Qdrant)
+- **Ollama** (Local Large Language Model runner)
 
 ## Web Interfaces
 
-When applications start, their web interfaces are opened automatically:
+When the applications start, their web interfaces (if applicable) are opened automatically in your default browser:
 
-- **CLIProxyAPI**: http://127.0.0.1:8080/management.html#/quota
-- **Qdrant**: http://localhost:6333/dashboard#/collections
+- **CLIProxyAPI**: `http://localhost:8080/management.html#/quota`
+- **Qdrant**: `http://localhost:6333/dashboard#/collections`
+
+## Included Files
+
+- `proxyAndQdr.ps1`: The main execution script.
+- `proxyAndQdr-Config.psd1`: The configuration file holding all settings and app definitions.
+- `AppManager-Helpers.psm1`: A PowerShell module containing the reusable helper functions for downloading, extracting, version checking, and process management.
